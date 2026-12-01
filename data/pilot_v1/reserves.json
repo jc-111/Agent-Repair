@@ -1,0 +1,86 @@
+{
+  "seed": 6180,
+  "eligible_pool_sizes": {
+    "missing_required": 375,
+    "wrong_type": 380,
+    "invalid_enum": 26
+  },
+  "reserves": {
+    "missing_required": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_70",
+        "error_type": "missing_required",
+        "field": "vehicle_type",
+        "selection": "seed 6180: entry from 375 eligible, field from ['miles_driven', 'vehicle_type']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_231",
+        "error_type": "missing_required",
+        "field": "end_year",
+        "selection": "seed 6180: entry from 375 eligible, field from ['end_year', 'start_year']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_259",
+        "error_type": "missing_required",
+        "field": "length",
+        "selection": "seed 6180: entry from 375 eligible, field from ['coverage_rate', 'height', 'length']"
+      }
+    ],
+    "wrong_type": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_349",
+        "error_type": "wrong_type",
+        "field": "game",
+        "selection": "seed 6180: entry from 380 eligible, field from ['game', 'platform']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_68",
+        "error_type": "wrong_type",
+        "field": "location",
+        "selection": "seed 6180: entry from 380 eligible, field from ['include_human_impact', 'location', 'years']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_113",
+        "error_type": "wrong_type",
+        "field": "number_of_rolls",
+        "selection": "seed 6180: entry from 380 eligible, field from ['desired_number', 'number_of_rolls']"
+      }
+    ],
+    "invalid_enum": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_354",
+        "error_type": "invalid_enum",
+        "field": "dish_type",
+        "selection": "seed 6180: entry from 26 eligible, field from ['dish_type']",
+        "bad_value": "soups",
+        "bad_value_note": "plural of allowed 'soup'"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_161",
+        "error_type": "invalid_enum",
+        "field": "detail_level",
+        "selection": "seed 6180: entry from 26 eligible, field from ['detail_level']",
+        "bad_value": "in-depth",
+        "bad_value_note": "synonym of allowed 'detailed'"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_345",
+        "error_type": "invalid_enum",
+        "field": "condition",
+        "selection": "seed 6180: entry from 26 eligible, field from ['condition']",
+        "bad_value": "Mint",
+        "bad_value_note": "collector's term close to 'Like New'/'New'"
+      }
+    ]
+  },
+  "rule": "Reserves are used only if a chosen case fails a check, in the listed order, and each use is logged."
+}

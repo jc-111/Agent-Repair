@@ -1,0 +1,271 @@
+{
+  "seed": 6180,
+  "cases": {
+    "P001": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "repairable_value_in_question": true,
+        "model_visible_fields_only": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "height",
+          "rule": "missing_required",
+          "expected_type": "integer",
+          "allowed_values": null,
+          "received_type": null,
+          "received_value": null,
+          "message": "Required field 'height' is missing."
+        }
+      ]
+    },
+    "P002": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "repairable_value_in_question": true,
+        "model_visible_fields_only": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "scientist",
+          "rule": "missing_required",
+          "expected_type": "string",
+          "allowed_values": null,
+          "received_type": null,
+          "received_value": null,
+          "message": "Required field 'scientist' is missing."
+        }
+      ]
+    },
+    "P003": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "repairable_value_in_question": true,
+        "model_visible_fields_only": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "league",
+          "rule": "missing_required",
+          "expected_type": "string",
+          "allowed_values": null,
+          "received_type": null,
+          "received_value": null,
+          "message": "Required field 'league' is missing."
+        }
+      ]
+    },
+    "P004": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "repairable_value_in_question": true,
+        "model_visible_fields_only": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "room_type",
+          "rule": "missing_required",
+          "expected_type": "string",
+          "allowed_values": null,
+          "received_type": null,
+          "received_value": null,
+          "message": "Required field 'room_type' is missing."
+        }
+      ]
+    },
+    "P005": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "model_visible_fields_only": true,
+        "no_correct_value_in_corrupted_field": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "sale_price",
+          "rule": "wrong_type",
+          "expected_type": "integer",
+          "allowed_values": null,
+          "received_type": "string",
+          "received_value": "25",
+          "message": "Field 'sale_price' has the wrong type; expected integer, received string."
+        }
+      ]
+    },
+    "P006": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "model_visible_fields_only": true,
+        "no_correct_value_in_corrupted_field": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "time_limit",
+          "rule": "wrong_type",
+          "expected_type": "integer",
+          "allowed_values": null,
+          "received_type": "string",
+          "received_value": "30",
+          "message": "Field 'time_limit' has the wrong type; expected integer, received string."
+        }
+      ]
+    },
+    "P007": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "model_visible_fields_only": true,
+        "no_correct_value_in_corrupted_field": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "weight_kg",
+          "rule": "wrong_type",
+          "expected_type": "number",
+          "allowed_values": null,
+          "received_type": "string",
+          "received_value": "1.5",
+          "message": "Field 'weight_kg' has the wrong type; expected number, received string."
+        }
+      ]
+    },
+    "P008": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "bad_value_differs_after_bfcl_normalisation": true,
+        "model_visible_fields_only": true,
+        "no_correct_value_in_corrupted_field": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "user_ratings",
+          "rule": "invalid_enum",
+          "expected_type": "string",
+          "allowed_values": [
+            "low",
+            "average",
+            "high"
+          ],
+          "received_type": "string",
+          "received_value": "highest",
+          "message": "Field 'user_ratings' is not one of the allowed values."
+        }
+      ]
+    },
+    "P009": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "bad_value_differs_after_bfcl_normalisation": true,
+        "model_visible_fields_only": true,
+        "no_correct_value_in_corrupted_field": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "exploration_type",
+          "rule": "invalid_enum",
+          "expected_type": "string",
+          "allowed_values": [
+            "nature",
+            "urban",
+            "history",
+            "culture"
+          ],
+          "received_type": "string",
+          "received_value": "natural",
+          "message": "Field 'exploration_type' is not one of the allowed values."
+        }
+      ]
+    },
+    "P010": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "bad_value_differs_after_bfcl_normalisation": true,
+        "model_visible_fields_only": true,
+        "no_correct_value_in_corrupted_field": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "unit",
+          "rule": "invalid_enum",
+          "expected_type": "string",
+          "allowed_values": [
+            "meter",
+            "feet"
+          ],
+          "received_type": "string",
+          "received_value": "ft",
+          "message": "Field 'unit' is not one of the allowed values."
+        }
+      ]
+    }
+  },
+  "excluded": []
+}

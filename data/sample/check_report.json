@@ -1,0 +1,29 @@
+{
+  "seed": 6180,
+  "cases": {
+    "P001": {
+      "passed": true,
+      "checks": {
+        "name_is_openai_safe": true,
+        "original_passes_schema": true,
+        "original_matches_ground_truth": true,
+        "corrupted_fails_schema": true,
+        "corrupted_fails_only_intended_rule": true,
+        "corrupted_fails_ground_truth": true,
+        "exactly_one_field_changed": true,
+        "repairable_value_in_question": true,
+        "model_visible_fields_only": true
+      },
+      "validator_errors_on_corrupted": [
+        {
+          "field": "height",
+          "rule": "missing_required",
+          "expected_type": "integer",
+          "allowed_values": null,
+          "message": "Required field 'height' is missing."
+        }
+      ]
+    }
+  },
+  "excluded": []
+}

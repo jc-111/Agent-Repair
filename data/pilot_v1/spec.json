@@ -1,0 +1,78 @@
+[
+  {
+    "case_id": "P001",
+    "bfcl_id": "simple_python_0",
+    "error_type": "missing_required",
+    "field": "height",
+    "selection": "manual: agreed sample case for the end-to-end test"
+  },
+  {
+    "case_id": "P002",
+    "bfcl_id": "simple_python_247",
+    "error_type": "missing_required",
+    "field": "scientist",
+    "selection": "seed 6180: entry from 375 eligible, field from ['scientist']"
+  },
+  {
+    "case_id": "P003",
+    "bfcl_id": "simple_python_326",
+    "error_type": "missing_required",
+    "field": "league",
+    "selection": "seed 6180: entry from 375 eligible, field from ['league', 'team_name']"
+  },
+  {
+    "case_id": "P004",
+    "bfcl_id": "simple_python_386",
+    "error_type": "missing_required",
+    "field": "room_type",
+    "selection": "seed 6180: entry from 375 eligible, field from ['hotel_name', 'location', 'room_type', 'stay_duration']"
+  },
+  {
+    "case_id": "P005",
+    "bfcl_id": "simple_python_135",
+    "error_type": "wrong_type",
+    "field": "sale_price",
+    "selection": "seed 6180: entry from 380 eligible, field from ['dividend', 'purchase_price', 'sale_price']"
+  },
+  {
+    "case_id": "P006",
+    "bfcl_id": "simple_python_358",
+    "error_type": "wrong_type",
+    "field": "time_limit",
+    "selection": "seed 6180: entry from 380 eligible, field from ['diet', 'dish', 'time_limit']"
+  },
+  {
+    "case_id": "P007",
+    "bfcl_id": "simple_python_368",
+    "error_type": "wrong_type",
+    "field": "weight_kg",
+    "selection": "seed 6180: entry from 380 eligible, field from ['weight_kg']"
+  },
+  {
+    "case_id": "P008",
+    "bfcl_id": "simple_python_267",
+    "error_type": "invalid_enum",
+    "field": "user_ratings",
+    "selection": "seed 6180: entry from 26 eligible, field from ['user_ratings']",
+    "bad_value": "highest",
+    "bad_value_note": "question says 'top rated'; allowed is 'high'"
+  },
+  {
+    "case_id": "P009",
+    "bfcl_id": "simple_python_34",
+    "error_type": "invalid_enum",
+    "field": "exploration_type",
+    "selection": "seed 6180: entry from 26 eligible, field from ['exploration_type']",
+    "bad_value": "natural",
+    "bad_value_note": "adjective form of allowed 'nature'"
+  },
+  {
+    "case_id": "P010",
+    "bfcl_id": "simple_python_270",
+    "error_type": "invalid_enum",
+    "field": "unit",
+    "selection": "seed 6180: entry from 26 eligible, field from ['unit']",
+    "bad_value": "ft",
+    "bad_value_note": "common abbreviation of allowed 'feet'"
+  }
+]

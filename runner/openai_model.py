@@ -55,7 +55,7 @@ def make_openai_model(model_id: str, client=None):
                 model=model_id,
                 messages=to_openai_messages(messages),
                 tools=[{"type": "function", "function": t} for t in tools],
-                tool_choice="auto",
+                tool_choice="required",
                 parallel_tool_calls=False,
                 temperature=0,
             )

@@ -23,7 +23,7 @@ from cases import make_checker  # noqa: E402
 from feedback import CONDITIONS, build_feedback, response_error  # noqa: E402
 from schema_tools import validate_call  # noqa: E402
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 2
 
 INSTRUCTION = (
     "You are given a user request and a function you can call. "

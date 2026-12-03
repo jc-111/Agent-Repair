@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -15,12 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runner"))
 sys.path.insert(0, str(ROOT / "src"))
 
-from analyze import summary_line  # noqa: E402
+from analyze import incomplete_cases, metrics, retry_limit, summary_line  # noqa: E402
 from cases import load_cases, load_ground_truth, load_jsonl, make_checker  # noqa: E402
-from feedback import CONDITIONS, GENERIC, build_feedback, response_error  # noqa: E402
+from feedback import CONDITIONS, GENERIC, build_feedback, facts, response_error  # noqa: E402
 from mock_model import scripted_model, text_response, tool_response  # noqa: E402
 from openai_model import make_openai_model, to_openai_messages  # noqa: E402
-from retry import (InfraError, build_initial_messages, parse_response, run_all,  # noqa: E402
+from retry import (MAX_ATTEMPTS, InfraError, build_initial_messages, parse_response, run_all,  # noqa: E402
                    run_case, run_condition, write_results)
 from schema_tools import validate_call  # noqa: E402
 
@@ -37,7 +38,33 @@ SECRETS = ["acceptable", "original_call", "injected_field", "violated_rule", "in
            "bfcl_function", "Expected one of", "not found in model output"]
 
 
-def run_p001(responses, max_attempts=3):
+EXTRA_SCHEMA = {"name": "f", "parameters": {"type": "object", "properties": {
+    "unit": {"type": "string", "enum": ["meter", "feet"]},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "n": {"type": "integer", "minimum": 1}}, "required": ["unit"], "additionalProperties": False}}
+
+
+def feedback_examples():
+    """(label, schema, errors) for every supported error type."""
+    def v(args, schema=SCHEMA, name=NAME):
+        return validate_call({"name": name, "arguments": args}, schema)
+    return [
+        ("missing_required", SCHEMA, v({"base": 10})),
+        ("missing_required with enum", EXTRA_SCHEMA, v({}, EXTRA_SCHEMA, "f")),
+        ("wrong_type", SCHEMA, v({"base": "five", "height": 5})),
+        ("wrong_type item", EXTRA_SCHEMA, v({"unit": "feet", "tags": ["a", 3]}, EXTRA_SCHEMA, "f")),
+        ("invalid_enum", EXTRA_SCHEMA, v({"unit": "ft"}, EXTRA_SCHEMA, "f")),
+        ("unexpected_field", SCHEMA, v({"base": 10, "height": 5, "color": "red"})),
+        ("wrong_function", SCHEMA, v({"base": 10, "height": 5}, name="area")),
+        ("other", EXTRA_SCHEMA, v({"unit": "feet", "n": 0}, EXTRA_SCHEMA, "f")),
+        ("no_tool_call", SCHEMA, [response_error("no_tool_call")]),
+        ("multiple_tool_calls", SCHEMA, [response_error("multiple_tool_calls", 2)]),
+        ("malformed_arguments", SCHEMA, [response_error("malformed_arguments")]),
+        ("multiple errors", SCHEMA, v({"base": "10", "extra": 1})),
+    ]
+
+
+def run_p001(responses, max_attempts=MAX_ATTEMPTS):
     """Run each condition on P001 with its own copy of the same script."""
     base = build_initial_messages(P001["query"], P001["corrupted_call"])
     results, models = {}, {}
@@ -69,68 +96,113 @@ class FeedbackTests(unittest.TestCase):
 
     def test_missing_required(self):
         errors, schema = self.errors_for("P001")
-        self.assertEqual(build_feedback("generic", errors, schema), "Tool call failed.")
-        self.assertEqual(build_feedback("concise", errors, schema), "Missing required field: height.")
+        self.assertEqual(build_feedback("generic", errors, schema), "Tool call failed. Please try again.")
+        self.assertEqual(build_feedback("concise", errors, schema),
+                         "Missing required field. Field: height. Expected: integer.")
         self.assertEqual(build_feedback("verbose", errors, schema),
-                         "Missing required field: height. The function schema requires height to be an integer. "
-                         "The current call does not include this field.")
+                         "The required field \"height\" is missing from the current call. "
+                         "The function schema requires an integer.")
 
     def test_wrong_type(self):
         errors, schema = self.errors_for("P005")
-        self.assertEqual(build_feedback("concise", errors, schema), "Wrong type for field: sale_price.")
+        self.assertEqual(build_feedback("concise", errors, schema),
+                         "Wrong type. Field: sale_price. Expected: integer. Received: \"25\" (string).")
         self.assertEqual(build_feedback("verbose", errors, schema),
-                         "Wrong type for field: sale_price. The function schema requires sale_price to be an integer. "
-                         "The current call provides \"25\", which is a string.")
+                         "The field \"sale_price\" has an incorrect data type. The function schema requires "
+                         "an integer, but the current call provides \"25\", which is a string.")
+
+    def test_spec_example(self):
+        errors = validate_call({"name": NAME, "arguments": {"base": "five", "height": 5}}, SCHEMA)
+        self.assertEqual(build_feedback("concise", errors, SCHEMA),
+                         "Wrong type. Field: base. Expected: integer. Received: \"five\" (string).")
+        self.assertEqual(build_feedback("verbose", errors, SCHEMA),
+                         "The field \"base\" has an incorrect data type. The function schema requires an integer, "
+                         "but the current call provides \"five\", which is a string.")
 
     def test_invalid_enum(self):
         errors, schema = self.errors_for("P008")
-        self.assertEqual(build_feedback("concise", errors, schema), "Invalid value for field: user_ratings.")
+        self.assertEqual(build_feedback("concise", errors, schema),
+                         "Invalid value. Field: user_ratings. Expected: string. "
+                         "Allowed: \"low\", \"average\", \"high\". Received: \"highest\" (string).")
         self.assertEqual(build_feedback("verbose", errors, schema),
-                         "Invalid value for field: user_ratings. The function schema allows only these values: "
-                         "\"low\", \"average\", \"high\". The current call provides \"highest\".")
+                         "The field \"user_ratings\" has a value that is not allowed. The function schema requires "
+                         "a string with one of these values: \"low\", \"average\", \"high\", but the current call "
+                         "provides \"highest\", which is a string.")
 
     def test_unexpected_field_and_wrong_function(self):
         call = {"name": "other_func", "arguments": {"base": 10, "height": 5, "color": "red"}}
         errors = validate_call(call, SCHEMA)
-        self.assertEqual(build_feedback("concise", errors, SCHEMA), "Wrong function name. Unexpected field: color.")
+        self.assertEqual(build_feedback("concise", errors, SCHEMA),
+                         "Wrong function. Expected: calculate_triangle_area. Received: \"other_func\". "
+                         "Unexpected field. Field: color. Received: \"red\" (string).")
         self.assertEqual(build_feedback("verbose", errors, SCHEMA),
-                         "Wrong function name. The function schema defines calculate_triangle_area. "
-                         "The current call uses \"other_func\". "
-                         "Unexpected field: color. The function schema does not define color. "
-                         "The current call includes it with value \"red\".")
+                         "The current call uses the wrong function. The function schema defines "
+                         "calculate_triangle_area, but the current call uses \"other_func\". "
+                         "The field \"color\" is not defined in the function schema. "
+                         "The current call provides \"red\", which is a string.")
 
     def test_array_item_type(self):
-        schema = {"name": "f", "parameters": {"type": "object", "properties": {
-            "tags": {"type": "array", "items": {"type": "string"}}}, "required": ["tags"],
-            "additionalProperties": False}}
-        errors = validate_call({"name": "f", "arguments": {"tags": ["a", 3]}}, schema)
-        self.assertIn("requires each item of tags to be a string", build_feedback("verbose", errors, schema))
+        errors = validate_call({"name": "f", "arguments": {"unit": "feet", "tags": ["a", 3]}}, EXTRA_SCHEMA)
+        self.assertEqual(build_feedback("concise", errors, EXTRA_SCHEMA),
+                         "Wrong type. Field: tags (item). Expected: string. Received: 3 (integer).")
+        self.assertEqual(build_feedback("verbose", errors, EXTRA_SCHEMA),
+                         "An item in the field \"tags\" has an incorrect data type. The function schema requires "
+                         "each item to be a string, but the current call provides 3, which is an integer.")
+
+    def test_concise_and_verbose_carry_the_same_facts(self):
+        for label, schema, errors in feedback_examples():
+            concise = build_feedback("concise", errors, schema)
+            verbose = build_feedback("verbose", errors, schema)
+            for e in errors:
+                f = facts(e, schema)
+                values = [f["field"], f["expected"], f["received"], f["received_type"]]
+                values += [json.dumps(v) for v in f["allowed"] or []]
+                for v in filter(None, values):
+                    self.assertIn(v, concise, (label, v))
+                    self.assertIn(v, verbose, (label, v))
+            # no quoted value appears in one condition only (field names are quoted in verbose only)
+            fields = {f'"{e["field"]}"' for e in errors}
+            self.assertEqual(set(re.findall(r'"[^"]*"', concise)), set(re.findall(r'"[^"]*"', verbose)) - fields,
+                             label)
+            self.assertEqual(set(re.findall(r"\d+", concise)), set(re.findall(r"\d+", verbose)), label)
 
     def test_generic_is_fixed_for_every_error(self):
         samples = [self.errors_for(cid)[0] for cid in CASES]
         samples += [[response_error("no_tool_call")], [response_error("multiple_tool_calls", 2)],
                     [response_error("malformed_arguments")],
                     validate_call({"name": "x", "arguments": {"base": "1", "z": 1}}, SCHEMA)]
+        samples += [errors for _, _, errors in feedback_examples()]
         for errors in samples:
-            self.assertEqual(build_feedback("generic", errors, SCHEMA), GENERIC)
+            self.assertEqual(build_feedback("generic", errors, SCHEMA), "Tool call failed. Please try again.")
+        self.assertEqual(GENERIC, "Tool call failed. Please try again.")
 
     def test_multiple_errors(self):
         errors = validate_call({"name": NAME, "arguments": {"base": "10", "extra": 1}}, SCHEMA)
         self.assertEqual([e["rule"] for e in errors], ["wrong_type", "unexpected_field", "missing_required"])
         self.assertEqual(build_feedback("concise", errors, SCHEMA),
-                         "Wrong type for field: base. Unexpected field: extra. Missing required field: height.")
-        verbose = build_feedback("verbose", errors, SCHEMA)
-        for part in ["Wrong type for field: base.", "Unexpected field: extra.", "Missing required field: height."]:
-            self.assertIn(part, verbose)
+                         "Wrong type. Field: base. Expected: integer. Received: \"10\" (string). "
+                         "Unexpected field. Field: extra. Received: 1 (integer). "
+                         "Missing required field. Field: height. Expected: integer.")
+        self.assertEqual(build_feedback("verbose", errors, SCHEMA),
+                         "The field \"base\" has an incorrect data type. The function schema requires an integer, "
+                         "but the current call provides \"10\", which is a string. "
+                         "The field \"extra\" is not defined in the function schema. "
+                         "The current call provides 1, which is an integer. "
+                         "The required field \"height\" is missing from the current call. "
+                         "The function schema requires an integer.")
 
     def test_response_errors(self):
-        cases = {"no_tool_call": ("No tool call found.", "contains no tool call"),
-                 "multiple_tool_calls": ("Multiple tool calls found.", "contains 2 tool calls"),
-                 "malformed_arguments": ("Malformed tool call arguments.", "could not be parsed")}
-        for rule, (concise, verbose_part) in cases.items():
+        cases = {"no_tool_call": ("No tool call.", "The response does not contain a tool call."),
+                 "multiple_tool_calls": ("Multiple tool calls. Expected: 1. Received: 2.",
+                                         "The response contains the wrong number of tool calls. Exactly 1 tool "
+                                         "call is expected, but the response contains 2."),
+                 "malformed_arguments": ("Malformed arguments. Expected: JSON object.",
+                                         "The tool call arguments could not be parsed. "
+                                         "The arguments must be a JSON object.")}
+        for rule, (concise, verbose) in cases.items():
             errors = [response_error(rule, 2 if rule == "multiple_tool_calls" else None)]
             self.assertEqual(build_feedback("concise", errors, SCHEMA), concise)
-            self.assertIn(verbose_part, build_feedback("verbose", errors, SCHEMA))
+            self.assertEqual(build_feedback("verbose", errors, SCHEMA), verbose)
 
     def test_bad_inputs(self):
         with self.assertRaises(ValueError):
@@ -175,7 +247,8 @@ class RetryTests(unittest.TestCase):
             self.assertFalse(a1["schema_valid"])
             self.assertIsNone(a1["correct"])
             self.assertIsNotNone(a1["feedback"])
-        self.assertEqual(results["concise"]["attempts"][1]["feedback"], "Missing required field: height.")
+        self.assertEqual(results["concise"]["attempts"][1]["feedback"],
+                         "Missing required field. Field: height. Expected: integer.")
 
     def test_schema_valid_wrong_stops(self):
         results, models = run_p001([tool_response(NAME, {"base": 10, "height": 6}), tool_response(NAME, CORRECT)])
@@ -203,14 +276,25 @@ class RetryTests(unittest.TestCase):
     def test_invalid_responses_consume_attempts(self):
         malformed = {"content": None, "tool_calls": [{"name": NAME, "arguments": "{oops"}]}
         multiple = {"content": None, "tool_calls": tool_response(NAME, CORRECT)["tool_calls"] * 2}
-        results, models = run_p001([text_response("I cannot."), malformed, multiple])
+        results, models = run_p001([text_response("I cannot."), malformed, multiple], max_attempts=3)
         for c, r in results.items():
             self.assertEqual(r["status"], "budget_exhausted")
             self.assertEqual([a["response_error"] for a in r["attempts"]],
                              [None, "no_tool_call", "malformed_arguments", "multiple_tool_calls"])
             self.assertEqual(len(models[c].calls), 3)
-        self.assertEqual(results["concise"]["attempts"][1]["feedback"], "No tool call found.")
-        self.assertEqual(results["concise"]["attempts"][2]["feedback"], "Malformed tool call arguments.")
+        self.assertEqual(results["concise"]["attempts"][1]["feedback"], "No tool call.")
+        self.assertEqual(results["concise"]["attempts"][2]["feedback"], "Malformed arguments. Expected: JSON object.")
+
+    def test_standard_budget_is_two_repairs(self):
+        self.assertEqual(MAX_ATTEMPTS, 2)
+        self.assertIn("default=MAX_ATTEMPTS", (ROOT / "runner" / "run_experiment.py").read_text(encoding="utf-8"))
+        # one model, default settings, never repairs: exactly two calls per condition
+        model = scripted_model([tool_response(NAME, {"base": 10})] * 10)
+        rows = run_case(P001, make_checker(GT["P001"]), model, "synthetic-mock", synthetic=True)
+        self.assertEqual(len(model.calls), 6)
+        for r in rows:
+            self.assertEqual((r["status"], r["repair_attempts"], r["max_attempts"]), ("budget_exhausted", 2, 2))
+            self.assertEqual([a["attempt"] for a in r["attempts"]], [0, 1, 2])
 
     def test_invalid_response_then_recovery(self):
         results, _ = run_p001([text_response("hmm"), tool_response(NAME, CORRECT)])
@@ -290,7 +374,7 @@ class IsolationTests(unittest.TestCase):
                 {"name": "nope", "arguments": json.dumps(case["corrupted_call"]["arguments"])}]}
             fixed = tool_response(case["corrupted_call"]["name"], gt["original_call"]["arguments"])
             model = scripted_model([text_response("?"), wrong_name, fixed] * 3)
-            rows = run_case(case, make_checker(gt), model, "synthetic-mock", synthetic=True)
+            rows = run_case(case, make_checker(gt), model, "synthetic-mock", synthetic=True, max_attempts=3)
             seen = json.dumps(model.calls)
             for secret in SECRETS + [case_id, case["bfcl_id"], case["error_type"]]:
                 self.assertNotIn(secret, seen, (case_id, secret))
@@ -363,7 +447,7 @@ class OpenAIAdapterTests(unittest.TestCase):
         self.assertEqual([r["status"] for r in rows], ["recovered"] * 3)
         req = client.requests[0]
         self.assertEqual({k: req[k] for k in ["model", "temperature", "tool_choice", "parallel_tool_calls"]},
-                         {"model": "gpt-4.1-mini", "temperature": 0, "tool_choice": "auto",
+                         {"model": "gpt-4.1-mini", "temperature": 0, "tool_choice": "required",
                           "parallel_tool_calls": False})
         self.assertEqual(req["tools"], [{"type": "function", "function": SCHEMA}])
         self.assertNotIn("strict", json.dumps(req))
@@ -379,7 +463,8 @@ class OpenAIAdapterTests(unittest.TestCase):
                       fake_completion([(name, "{bad"), (name, "{}")]),
                       fake_completion([(name, json.dumps(gt["original_call"]["arguments"]))])] * 3
             client = FakeClient(script)
-            run_case(case, make_checker(gt), make_openai_model("gpt-4.1-mini", client=client), "gpt-4.1-mini")
+            run_case(case, make_checker(gt), make_openai_model("gpt-4.1-mini", client=client), "gpt-4.1-mini",
+                     max_attempts=3)
             self.assertEqual(len(client.requests), 9)
             for req in client.requests:
                 sent = json.dumps(req)
@@ -426,18 +511,56 @@ class EndToEndTests(unittest.TestCase):
             write_results(results, out)
             back = load_jsonl(out)
         self.assertEqual(back, json.loads(json.dumps(results)))
-        self.assertIn("1..3: 0/10 (0%) | 0/10 (0%) | 0/10 (0%)",
-                      summary_line("generic", [r for r in back if r["condition"] == "generic"], 3))
+        self.assertTrue(all(r["max_attempts"] == 2 and r["repair_attempts"] == 2 for r in back))
+        line = summary_line("generic", metrics([r for r in back if r["condition"] == "generic"], MAX_ATTEMPTS))
+        self.assertIn("CA=0/20 (0%)  RSR=0/10 (0%)  R@1=0/10 (0%) R@2=0/10 (0%)", line)
+        self.assertEqual(incomplete_cases(back), [])
 
-    def test_summary_denominators_exclude_infra(self):
-        rows = [{"status": s, "repair_attempts": a, "schema_valid": v}
-                for s, a, v in [("recovered", 1, True), ("recovered", 3, True), ("wrong_call", 2, True),
-                                ("budget_exhausted", 3, False), ("infra_error", 1, False)]]
-        line = summary_line("x", rows, 3)
-        self.assertIn("infra=1", line)
-        self.assertIn("1/4 (25%) | 1/4 (25%) | 2/4 (50%)", line)
-        self.assertIn("schema_valid=3/4 (75%)", line)
-        self.assertIn("wrong_call=1  exhausted=1", line)
+
+class MetricTests(unittest.TestCase):
+    def episodes(self):
+        """Synthetic P001 episodes under the standard limit of 2 repairs."""
+        bad, good, wrong = (tool_response(NAME, {"base": 10}), tool_response(NAME, CORRECT),
+                            tool_response(NAME, {"base": 10, "height": 6}))
+        scripts = {"A": [bad, good], "B": [good], "C": [bad, bad], "D": [wrong], "E": [bad, InfraError("timeout")]}
+        base = build_initial_messages(P001["query"], P001["corrupted_call"])
+        return {name: run_condition(base, SCHEMA, P001["corrupted_call"], "concise", scripted_model(script),
+                                    make_checker(GT["P001"]))
+                for name, script in scripts.items()}
+
+    def test_ca_and_rsr_differ(self):
+        ep = self.episodes()
+        self.assertEqual([ep[x]["status"] for x in "ABCDE"],
+                         ["recovered", "recovered", "budget_exhausted", "wrong_call", "infra_error"])
+        m = metrics(list(ep.values()), MAX_ATTEMPTS)
+        self.assertEqual((m["episodes"], m["infra_errors"], m["eligible"]), (5, 1, 4))
+        # 2 correct outputs over 6 completed repairs (A 2, B 1, C 2, D 1); E's repair is excluded
+        self.assertEqual(m["ca"], (2, 6))
+        self.assertEqual(m["rsr"], (2, 4))
+        self.assertEqual(m["recovery_at"], [(1, 4), (2, 4)])
+        self.assertEqual(m["rsr"], m["recovery_at"][-1])
+        self.assertEqual(m["schema_valid"], (3, 4))
+        self.assertEqual((m["wrong_call"], m["budget_exhausted"]), (1, 1))
+        self.assertEqual(m["repair_attempts_total"], 6)
+        self.assertEqual(m["repair_attempts_distribution"], {1: 2, 2: 2})
+        self.assertEqual(m["mean_repair_attempts"], 1.5)
+        # A 2, B 1, C and D unrecovered count as K + 1 = 3
+        self.assertEqual(m["censored_mean_attempts"], 2.25)
+        self.assertIn("CA=2/6 (33%)  RSR=2/4 (50%)  R@1=1/4 (25%) R@2=2/4 (50%)", summary_line("x", m))
+
+    def test_attempt_zero_not_counted(self):
+        m = metrics([self.episodes()["B"]], MAX_ATTEMPTS)
+        self.assertEqual((m["ca"], m["repair_attempts_total"]), ((1, 1), 1))
+
+    def test_incomplete_matched_cases(self):
+        rows = [{"case_id": c, "condition": cond, "status": "infra_error" if (c, cond) == ("P002", "verbose")
+                 else "recovered"} for c in ["P001", "P002"] for cond in CONDITIONS]
+        self.assertEqual(incomplete_cases(rows), ["P002"])
+
+    def test_mixed_retry_limits_refused(self):
+        self.assertEqual(retry_limit([{"max_attempts": 2}] * 3), 2)
+        with self.assertRaises(ValueError):
+            retry_limit([{"max_attempts": 2}, {"max_attempts": 3}])
 
     def test_runner_default_is_not_synthetic(self):
         rows = run_case(P001, make_checker(GT["P001"]), scripted_model([tool_response(NAME, CORRECT)] * 3), "m")

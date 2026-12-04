@@ -364,7 +364,8 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(list(inspect.signature(build_initial_messages).parameters), ["query", "corrupted_call"])
         self.assertEqual(list(inspect.signature(build_feedback).parameters), ["condition", "errors", "schema"])
         self.assertEqual(list(inspect.signature(run_condition).parameters),
-                         ["messages", "schema", "corrupted_call", "condition", "model", "check", "max_attempts"])
+                         ["messages", "schema", "corrupted_call", "condition", "model", "check", "max_attempts",
+                          "model_schema"])
 
     def test_model_inputs_hide_ground_truth(self):
         # invalid responses first, so every condition sends feedback before the model repairs

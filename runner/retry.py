@@ -64,14 +64,16 @@ def parse_response(response: dict):
 
 
 def run_condition(messages: list[dict], schema: dict, corrupted_call: dict, condition: str,
-                  model, check, max_attempts: int = MAX_ATTEMPTS) -> dict:
+                  model, check, max_attempts: int = MAX_ATTEMPTS, model_schema: dict | None = None) -> dict:
     """Run attempt 0 (corrupted call) plus up to max_attempts repairs.
 
     check(call) -> bool is the only link to ground truth; it is called at most once.
+    schema is used for validation and feedback. model_schema, if given, is what the model
+    sees instead (hidden-constraint datasets); by default the model sees schema itself.
     """
     # own copy so conditions never share history
     messages = copy.deepcopy(messages)
-    tools = [schema]
+    tools = [model_schema if model_schema is not None else schema]
 
     errors = validate_call(corrupted_call, schema)
     if not errors:
@@ -123,10 +125,12 @@ def run_case(case: dict, check, model, model_name: str, synthetic: bool = False,
              max_attempts: int = MAX_ATTEMPTS) -> list[dict]:
     """Run every condition on one case with the same model."""
     base = build_initial_messages(case["query"], case["corrupted_call"])
+    # hidden-constraint datasets: validate against validator_schema, show function_schema
+    validator_schema = case.get("validator_schema", case["function_schema"])
     return [{"case_id": case["case_id"], "error_type": case["error_type"], "model": model_name,
              "synthetic": synthetic,
-             **run_condition(base, case["function_schema"], case["corrupted_call"], condition,
-                             model, check, max_attempts)}
+             **run_condition(base, validator_schema, case["corrupted_call"], condition,
+                             model, check, max_attempts, model_schema=case["function_schema"])}
             for condition in CONDITIONS]
 
 

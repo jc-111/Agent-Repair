@@ -1,0 +1,333 @@
+{
+  "source": "data/pilot_v2",
+  "cases": {
+    "P011": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P012": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P013": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P014": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P015": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "route_type: description mentions allowed value 'fastest'",
+        "route_type: description mentions allowed value 'scenic'"
+      ]
+    },
+    "P016": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "status: description mentions allowed value 'all'"
+      ]
+    },
+    "P017": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P018": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P019": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P020": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P021": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P022": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P023": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P024": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P025": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P026": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P027": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P028": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P029": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "mutation_type: description mentions allowed value 'substitution'"
+      ]
+    },
+    "P030": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P031": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "size: description mentions allowed value 'small'"
+      ]
+    },
+    "P032": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P033": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P034": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "mri_type: description mentions allowed value 'brain'",
+        "status: description mentions allowed value 'in progress'",
+        "status: description mentions allowed value 'concluded'",
+        "status: description mentions allowed value 'draft'"
+      ]
+    },
+    "P035": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "type: description mentions allowed value 'regular'",
+        "type: description mentions allowed value 'playoff'"
+      ]
+    },
+    "P036": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "category: description mentions allowed value 'Culture'"
+      ]
+    },
+    "P037": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": []
+    },
+    "P038": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "date: description mentions allowed value 'this weekend'",
+        "date: description mentions allowed value 'today'",
+        "date: description mentions allowed value 'tomorrow'",
+        "price_range: description mentions allowed value 'free'"
+      ]
+    },
+    "P039": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "genre: description mentions allowed value 'Jazz'"
+      ]
+    },
+    "P040": {
+      "passed": true,
+      "checks": {
+        "visible_schema_has_no_hidden_rules": true,
+        "visible_and_full_have_same_fields": true,
+        "original_passes_validator_schema": true,
+        "corrupted_fails_validator_schema_on_intended_rule": true
+      },
+      "description_hints": [
+        "source: description mentions allowed value 'scriptures'"
+      ]
+    }
+  }
+}

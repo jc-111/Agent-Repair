@@ -1,0 +1,90 @@
+{
+  "seed": 6180,
+  "eligible_pool_sizes": {
+    "missing_required": 375,
+    "wrong_type": 380,
+    "invalid_enum": 26
+  },
+  "reserves": {
+    "missing_required": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_78",
+        "error_type": "missing_required",
+        "field": "location",
+        "selection": "seed 6180: entry from 375 eligible, field from ['days', 'location']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_161",
+        "error_type": "missing_required",
+        "field": "crime",
+        "selection": "seed 6180: entry from 375 eligible, field from ['crime', 'jurisdiction']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_224",
+        "error_type": "missing_required",
+        "field": "topic",
+        "selection": "seed 6180: entry from 375 eligible, field from ['topic']"
+      }
+    ],
+    "wrong_type": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_113",
+        "error_type": "wrong_type",
+        "field": "desired_number",
+        "selection": "seed 6180: entry from 380 eligible, field from ['desired_number', 'number_of_rolls']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_233",
+        "error_type": "wrong_type",
+        "field": "event_name",
+        "selection": "seed 6180: entry from 380 eligible, field from ['event_name', 'format']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_22",
+        "error_type": "wrong_type",
+        "field": "num2",
+        "selection": "seed 6180: entry from 380 eligible, field from ['num1', 'num2']"
+      }
+    ],
+    "invalid_enum": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_354",
+        "error_type": "invalid_enum",
+        "field": "dish_type",
+        "selection": "seed 6180: entry from 26 eligible, field from ['dish_type']",
+        "bad_value": "soups",
+        "bad_value_note": "plural of 'soup'",
+        "allowed_value_in_question": true
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_283",
+        "error_type": "invalid_enum",
+        "field": "condition",
+        "selection": "seed 6180: entry from 26 eligible, field from ['condition']",
+        "bad_value": "Mint",
+        "bad_value_note": "collector's term close to 'Like New'",
+        "allowed_value_in_question": true
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_345",
+        "error_type": "invalid_enum",
+        "field": "condition",
+        "selection": "seed 6180: entry from 26 eligible, field from ['condition']",
+        "bad_value": "Mint",
+        "bad_value_note": "collector's term close to 'Like New'",
+        "allowed_value_in_question": true
+      }
+    ]
+  },
+  "excluded": "the 10 BFCL entries used in pilot_v1",
+  "rule": "Reserves are used only if a chosen case fails a check, in the listed order, and each use is logged."
+}

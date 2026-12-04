@@ -63,6 +63,27 @@ P001 in the pilot is identical to the sample case.
    - `invalid_enum`: a hand-picked near-miss that is still wrong after BFCL's case and punctuation normalisation.
 3. **Field choice:** manual when the spec names it, otherwise seeded random (`--seed`, default 6180).
 
+## Hidden-constraint variant (`data/pilot_v1_hidden/`)
+
+Same 10 cases and answers as `pilot_v1`, built with `src/hide_constraints.py`.
+
+- `function_schema` (what the model sees): function name, function description and parameter descriptions only. No types, allowed-value lists or required list.
+- `validator_schema` (runner only, never sent to the model): the full `pilot_v1` schema. The runner validates calls and builds feedback from it.
+
+Purpose: in `pilot_v1` the model can read every rule from the schema, so all three feedback styles hit 100%. Here the server is stricter than the documentation, so structured feedback can carry information the model doesn't have.
+
+Description hints that stay visible: P008 `user_ratings` ("Default is 'low'") and P010 `unit` ("Default is meter").
+
+## Fresh batch (`data/pilot_v2/` and `data/pilot_v2_hidden/`)
+
+30 new cases (P011–P040), built to check whether the hidden-constraint result holds on questions that weren't used to design it.
+
+- **Selection:** the same seed (6180), excluding the 10 BFCL entries in `pilot_v1`. 10 cases per error type. None of the 30 questions were hand-picked. Reserves are in `pilot_v2/reserves.json` (none used).
+- **Wrong type** now includes text → list swaps (e.g. `"Zelda"` → `["Zelda"]`) as well as numbers written as text.
+- **Invalid value:** near-miss values follow one rule, a natural variant of the correct value (synonym, plural or singular form, short form, or extra word), and must still be wrong after BFCL normalisation. Each one's reason is in `spec.json` (`bad_value_note`).
+- **`allowed_value_in_question`** (in `spec.json`, invalid-value cases only): whether a correct value appears word-for-word in the question. Recorded as a factor for analysis, not used to filter. 8 of 10 are true.
+- `pilot_v2_hidden/` is built from `pilot_v2` with `src/hide_constraints.py`. Several descriptions mention allowed values (listed in its `check_report.json`); they stay visible, as in real API docs.
+
 ## How BFCL entries are chosen (`sample_cases.py`)
 
 1. **Eligible entries:** single-function `simple_python` entries whose fields are all plain types (text, whole number, decimal, true/false, or a list of those). The original call must pass both the schema and the answer check, and at least one field must qualify for the error type. For `invalid_enum`, the allowed values must stay distinct after BFCL's normalisation.

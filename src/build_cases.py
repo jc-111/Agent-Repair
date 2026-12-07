@@ -133,6 +133,13 @@ def inject(error_type, original, bfcl_function, field, bad_value=None):
 
 # ---------- checks ----------
 
+def whole_decimals_as_integers(value):
+    """5.0 -> 5, also inside lists. JSON makes no difference between them, so a model may write either."""
+    if isinstance(value, list):
+        return [whole_decimals_as_integers(v) for v in value]
+    return int(value) if isinstance(value, float) and value.is_integer() else value
+
+
 def run_checks(case, gt, bfcl_function, question):
     checks = {}
     schema = case["function_schema"]
@@ -144,6 +151,10 @@ def run_checks(case, gt, bfcl_function, question):
     orig_errors = validate_call(original, schema)
     checks["original_passes_schema"] = orig_errors == []
     checks["original_matches_ground_truth"] = check_call(original, bfcl_function, gt["acceptable"])["valid"]
+
+    as_integers = {"name": original["name"],
+                   "arguments": {k: whole_decimals_as_integers(v) for k, v in original["arguments"].items()}}
+    checks["whole_decimals_accepted_as_integers"] = check_call(as_integers, bfcl_function, gt["acceptable"])["valid"]
 
     corr_errors = validate_call(corrupted, schema)
     checks["corrupted_fails_schema"] = len(corr_errors) > 0

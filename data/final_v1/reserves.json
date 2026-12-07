@@ -1,0 +1,60 @@
+{
+  "seed": 6180,
+  "eligible_pool_sizes": {
+    "invalid_enum": 26,
+    "missing_required": 375,
+    "wrong_type": 380
+  },
+  "reserves": {
+    "invalid_enum": [],
+    "missing_required": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_131",
+        "error_type": "missing_required",
+        "field": "time",
+        "selection": "seed 6180: entry from 375 eligible, field from ['principal', 'time']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_303",
+        "error_type": "missing_required",
+        "field": "player_name",
+        "selection": "seed 6180: entry from 375 eligible, field from ['player_name', 'season']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_224",
+        "error_type": "missing_required",
+        "field": "topic",
+        "selection": "seed 6180: entry from 375 eligible, field from ['topic']"
+      }
+    ],
+    "wrong_type": [
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_279",
+        "error_type": "wrong_type",
+        "field": "finish",
+        "selection": "seed 6180: entry from 380 eligible, field from ['brand', 'finish', 'model']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_42",
+        "error_type": "wrong_type",
+        "field": "inductance",
+        "selection": "seed 6180: entry from 380 eligible, field from ['capacitance', 'inductance']"
+      },
+      {
+        "case_id": null,
+        "bfcl_id": "simple_python_113",
+        "error_type": "wrong_type",
+        "field": "number_of_rolls",
+        "selection": "seed 6180: entry from 380 eligible, field from ['desired_number', 'number_of_rolls']"
+      }
+    ]
+  },
+  "applies_to": "the new cases P041-P076 (P011-P040 are copied from pilot_v2)",
+  "excluded": "the 40 BFCL entries used in pilot_v1 and pilot_v2",
+  "rule": "Reserves are used only if a chosen case fails a check, in the listed order, and each use is logged. invalid_enum has no reserves: all 12 remaining eligible entries were chosen."
+}

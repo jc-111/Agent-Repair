@@ -1,0 +1,530 @@
+[
+  {
+    "case_id": "P011",
+    "bfcl_id": "simple_python_70",
+    "error_type": "missing_required",
+    "field": "miles_driven",
+    "selection": "seed 6180: entry from 375 eligible, field from ['miles_driven', 'vehicle_type']"
+  },
+  {
+    "case_id": "P012",
+    "bfcl_id": "simple_python_231",
+    "error_type": "missing_required",
+    "field": "end_year",
+    "selection": "seed 6180: entry from 375 eligible, field from ['end_year', 'start_year']"
+  },
+  {
+    "case_id": "P013",
+    "bfcl_id": "simple_python_259",
+    "error_type": "missing_required",
+    "field": "length",
+    "selection": "seed 6180: entry from 375 eligible, field from ['coverage_rate', 'height', 'length']"
+  },
+  {
+    "case_id": "P014",
+    "bfcl_id": "simple_python_19",
+    "error_type": "missing_required",
+    "field": "num2",
+    "selection": "seed 6180: entry from 375 eligible, field from ['num1', 'num2']"
+  },
+  {
+    "case_id": "P015",
+    "bfcl_id": "simple_python_33",
+    "error_type": "missing_required",
+    "field": "start_location",
+    "selection": "seed 6180: entry from 375 eligible, field from ['end_location', 'start_location']"
+  },
+  {
+    "case_id": "P016",
+    "bfcl_id": "simple_python_177",
+    "error_type": "missing_required",
+    "field": "company_name",
+    "selection": "seed 6180: entry from 375 eligible, field from ['company_name', 'year']"
+  },
+  {
+    "case_id": "P017",
+    "bfcl_id": "simple_python_276",
+    "error_type": "missing_required",
+    "field": "museum",
+    "selection": "seed 6180: entry from 375 eligible, field from ['location', 'museum']"
+  },
+  {
+    "case_id": "P018",
+    "bfcl_id": "simple_python_236",
+    "error_type": "missing_required",
+    "field": "event_name",
+    "selection": "seed 6180: entry from 375 eligible, field from ['event_name', 'specific_info']"
+  },
+  {
+    "case_id": "P019",
+    "bfcl_id": "simple_python_221",
+    "error_type": "missing_required",
+    "field": "location",
+    "selection": "seed 6180: entry from 375 eligible, field from ['location']"
+  },
+  {
+    "case_id": "P020",
+    "bfcl_id": "simple_python_123",
+    "error_type": "missing_required",
+    "field": "group1",
+    "selection": "seed 6180: entry from 375 eligible, field from ['group1', 'group2']"
+  },
+  {
+    "case_id": "P021",
+    "bfcl_id": "simple_python_6",
+    "error_type": "wrong_type",
+    "field": "a",
+    "selection": "seed 6180: entry from 380 eligible, field from ['a', 'b', 'c']"
+  },
+  {
+    "case_id": "P022",
+    "bfcl_id": "simple_python_265",
+    "error_type": "wrong_type",
+    "field": "time_frame",
+    "selection": "seed 6180: entry from 380 eligible, field from ['location', 'time_frame']"
+  },
+  {
+    "case_id": "P023",
+    "bfcl_id": "simple_python_385",
+    "error_type": "wrong_type",
+    "field": "room_type",
+    "selection": "seed 6180: entry from 380 eligible, field from ['check_in_date', 'location', 'no_of_nights', 'room_type']"
+  },
+  {
+    "case_id": "P024",
+    "bfcl_id": "simple_python_52",
+    "error_type": "wrong_type",
+    "field": "volume",
+    "selection": "seed 6180: entry from 380 eligible, field from ['temp', 'volume']"
+  },
+  {
+    "case_id": "P025",
+    "bfcl_id": "simple_python_343",
+    "error_type": "wrong_type",
+    "field": "game",
+    "selection": "seed 6180: entry from 380 eligible, field from ['game', 'platform', 'username']"
+  },
+  {
+    "case_id": "P026",
+    "bfcl_id": "simple_python_269",
+    "error_type": "wrong_type",
+    "field": "principle",
+    "selection": "seed 6180: entry from 380 eligible, field from ['interest_rate', 'principle', 'time']"
+  },
+  {
+    "case_id": "P027",
+    "bfcl_id": "simple_python_271",
+    "error_type": "wrong_type",
+    "field": "mode",
+    "selection": "seed 6180: entry from 380 eligible, field from ['building_id', 'mode']"
+  },
+  {
+    "case_id": "P028",
+    "bfcl_id": "simple_python_152",
+    "error_type": "wrong_type",
+    "field": "annual_yield",
+    "selection": "seed 6180: entry from 380 eligible, field from ['annual_yield', 'investment_amount', 'years']"
+  },
+  {
+    "case_id": "P029",
+    "bfcl_id": "simple_python_62",
+    "error_type": "wrong_type",
+    "field": "reference_sequence",
+    "selection": "seed 6180: entry from 380 eligible, field from ['reference_sequence', 'sequence']"
+  },
+  {
+    "case_id": "P030",
+    "bfcl_id": "simple_python_172",
+    "error_type": "wrong_type",
+    "field": "case_id",
+    "selection": "seed 6180: entry from 380 eligible, field from ['case_id', 'details']"
+  },
+  {
+    "case_id": "P031",
+    "bfcl_id": "simple_python_67",
+    "error_type": "invalid_enum",
+    "field": "size",
+    "selection": "seed 6180: entry from 26 eligible, field from ['size']",
+    "bad_value": "tiny",
+    "bad_value_note": "synonym of 'small'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P032",
+    "bfcl_id": "simple_python_207",
+    "error_type": "invalid_enum",
+    "field": "route_preference",
+    "selection": "seed 6180: entry from 26 eligible, field from ['route_preference']",
+    "bad_value": "short",
+    "bad_value_note": "short form of 'Shortest'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P033",
+    "bfcl_id": "simple_python_136",
+    "error_type": "invalid_enum",
+    "field": "compounding_freq",
+    "selection": "seed 6180: entry from 26 eligible, field from ['compounding_freq']",
+    "bad_value": "month",
+    "bad_value_note": "noun form of 'monthly'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P034",
+    "bfcl_id": "simple_python_218",
+    "error_type": "invalid_enum",
+    "field": "status",
+    "selection": "seed 6180: entry from 26 eligible, field from ['status']",
+    "bad_value": "completed",
+    "bad_value_note": "synonym of 'concluded'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P035",
+    "bfcl_id": "simple_python_317",
+    "error_type": "invalid_enum",
+    "field": "type",
+    "selection": "seed 6180: entry from 26 eligible, field from ['type']",
+    "bad_value": "regular season",
+    "bad_value_note": "extra word: 'regular' + 'season'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P036",
+    "bfcl_id": "simple_python_234",
+    "error_type": "invalid_enum",
+    "field": "region",
+    "selection": "seed 6180: entry from 26 eligible, field from ['category', 'region']",
+    "bad_value": "European",
+    "bad_value_note": "question's wording; allowed values are compass regions",
+    "allowed_value_in_question": false
+  },
+  {
+    "case_id": "P037",
+    "bfcl_id": "simple_python_61",
+    "error_type": "invalid_enum",
+    "field": "activity_level",
+    "selection": "seed 6180: entry from 26 eligible, field from ['activity_level']",
+    "bad_value": "light",
+    "bad_value_note": "short form of 'lightly active'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P038",
+    "bfcl_id": "simple_python_287",
+    "error_type": "invalid_enum",
+    "field": "price_range",
+    "selection": "seed 6180: entry from 26 eligible, field from ['date', 'price_range']",
+    "bad_value": "budget",
+    "bad_value_note": "synonym of 'cheap'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P039",
+    "bfcl_id": "simple_python_285",
+    "error_type": "invalid_enum",
+    "field": "genre",
+    "selection": "seed 6180: entry from 26 eligible, field from ['genre']",
+    "bad_value": "rock music",
+    "bad_value_note": "extra word: 'Rock' + 'music'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P040",
+    "bfcl_id": "simple_python_251",
+    "error_type": "invalid_enum",
+    "field": "source",
+    "selection": "seed 6180: entry from 26 eligible, field from ['source']",
+    "bad_value": "historical record",
+    "bad_value_note": "singular of 'historical records'",
+    "allowed_value_in_question": false
+  },
+  {
+    "case_id": "P041",
+    "bfcl_id": "simple_python_283",
+    "error_type": "invalid_enum",
+    "field": "condition",
+    "selection": "seed 6180: entry from 26 eligible, field from ['condition']",
+    "bad_value": "Mint",
+    "bad_value_note": "collector's term close to 'Excellent'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P042",
+    "bfcl_id": "simple_python_311",
+    "error_type": "invalid_enum",
+    "field": "sport",
+    "selection": "seed 6180: entry from 26 eligible, field from ['sport']",
+    "bad_value": "pro basketball",
+    "bad_value_note": "extra word: 'pro' + 'Basketball'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P043",
+    "bfcl_id": "simple_python_161",
+    "error_type": "invalid_enum",
+    "field": "detail_level",
+    "selection": "seed 6180: entry from 26 eligible, field from ['detail_level']",
+    "bad_value": "in-depth",
+    "bad_value_note": "synonym of 'detailed'",
+    "allowed_value_in_question": false
+  },
+  {
+    "case_id": "P044",
+    "bfcl_id": "simple_python_293",
+    "error_type": "invalid_enum",
+    "field": "note_duration",
+    "selection": "seed 6180: entry from 26 eligible, field from ['note_duration']",
+    "bad_value": "quarter note",
+    "bad_value_note": "extra word: 'quarter' + 'note'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P045",
+    "bfcl_id": "simple_python_252",
+    "error_type": "invalid_enum",
+    "field": "sort_by",
+    "selection": "seed 6180: entry from 26 eligible, field from ['sort_by']",
+    "bad_value": "significance",
+    "bad_value_note": "synonym of 'importance'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P046",
+    "bfcl_id": "simple_python_284",
+    "error_type": "invalid_enum",
+    "field": "genre",
+    "selection": "seed 6180: entry from 26 eligible, field from ['genre']",
+    "bad_value": "pop music",
+    "bad_value_note": "extra word: 'Pop' + 'music'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P047",
+    "bfcl_id": "simple_python_396",
+    "error_type": "invalid_enum",
+    "field": "department",
+    "selection": "seed 6180: entry from 26 eligible, field from ['department']",
+    "bad_value": "pediatric",
+    "bad_value_note": "singular/adjective form of 'Pediatrics'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P048",
+    "bfcl_id": "simple_python_354",
+    "error_type": "invalid_enum",
+    "field": "dish_type",
+    "selection": "seed 6180: entry from 26 eligible, field from ['dish_type']",
+    "bad_value": "soups",
+    "bad_value_note": "plural of 'soup'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P049",
+    "bfcl_id": "simple_python_87",
+    "error_type": "invalid_enum",
+    "field": "order",
+    "selection": "seed 6180: entry from 26 eligible, field from ['order']",
+    "bad_value": "asc",
+    "bad_value_note": "short form of 'ascending'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P050",
+    "bfcl_id": "simple_python_66",
+    "error_type": "invalid_enum",
+    "field": "time_frame",
+    "selection": "seed 6180: entry from 26 eligible, field from ['time_frame']",
+    "bad_value": "6 months",
+    "bad_value_note": "digit form of 'six_months'",
+    "allowed_value_in_question": false
+  },
+  {
+    "case_id": "P051",
+    "bfcl_id": "simple_python_345",
+    "error_type": "invalid_enum",
+    "field": "condition",
+    "selection": "seed 6180: entry from 26 eligible, field from ['condition']",
+    "bad_value": "Mint",
+    "bad_value_note": "collector's term close to 'Like New'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P052",
+    "bfcl_id": "simple_python_398",
+    "error_type": "invalid_enum",
+    "field": "day",
+    "selection": "seed 6180: entry from 26 eligible, field from ['day']",
+    "bad_value": "Sat",
+    "bad_value_note": "short form of 'Saturday'",
+    "allowed_value_in_question": true
+  },
+  {
+    "case_id": "P053",
+    "bfcl_id": "simple_python_10",
+    "error_type": "missing_required",
+    "field": "height",
+    "selection": "seed 6180: entry from 375 eligible, field from ['base', 'height']"
+  },
+  {
+    "case_id": "P054",
+    "bfcl_id": "simple_python_302",
+    "error_type": "missing_required",
+    "field": "hits",
+    "selection": "seed 6180: entry from 375 eligible, field from ['at_bats', 'hits']"
+  },
+  {
+    "case_id": "P055",
+    "bfcl_id": "simple_python_50",
+    "error_type": "missing_required",
+    "field": "final_temperature",
+    "selection": "seed 6180: entry from 375 eligible, field from ['final_temperature', 'initial_temperature', 'mass', 'substance']"
+  },
+  {
+    "case_id": "P056",
+    "bfcl_id": "simple_python_387",
+    "error_type": "missing_required",
+    "field": "hotel_name",
+    "selection": "seed 6180: entry from 375 eligible, field from ['hotel_name']"
+  },
+  {
+    "case_id": "P057",
+    "bfcl_id": "simple_python_26",
+    "error_type": "missing_required",
+    "field": "distance",
+    "selection": "seed 6180: entry from 375 eligible, field from ['distance', 'duration']"
+  },
+  {
+    "case_id": "P058",
+    "bfcl_id": "simple_python_197",
+    "error_type": "missing_required",
+    "field": "time",
+    "selection": "seed 6180: entry from 375 eligible, field from ['location', 'time']"
+  },
+  {
+    "case_id": "P059",
+    "bfcl_id": "simple_python_79",
+    "error_type": "missing_required",
+    "field": "bins",
+    "selection": "seed 6180: entry from 375 eligible, field from ['bins', 'data']"
+  },
+  {
+    "case_id": "P060",
+    "bfcl_id": "simple_python_228",
+    "error_type": "missing_required",
+    "field": "hobby",
+    "selection": "seed 6180: entry from 375 eligible, field from ['hobby']"
+  },
+  {
+    "case_id": "P061",
+    "bfcl_id": "simple_python_90",
+    "error_type": "missing_required",
+    "field": "company_name",
+    "selection": "seed 6180: entry from 375 eligible, field from ['company_name', 'employee_id']"
+  },
+  {
+    "case_id": "P062",
+    "bfcl_id": "simple_python_334",
+    "error_type": "missing_required",
+    "field": "player_cards",
+    "selection": "seed 6180: entry from 375 eligible, field from ['dealer_cards', 'player_cards']"
+  },
+  {
+    "case_id": "P063",
+    "bfcl_id": "simple_python_22",
+    "error_type": "missing_required",
+    "field": "num1",
+    "selection": "seed 6180: entry from 375 eligible, field from ['num1', 'num2']"
+  },
+  {
+    "case_id": "P064",
+    "bfcl_id": "simple_python_168",
+    "error_type": "missing_required",
+    "field": "company",
+    "selection": "seed 6180: entry from 375 eligible, field from ['company', 'location']"
+  },
+  {
+    "case_id": "P065",
+    "bfcl_id": "simple_python_397",
+    "error_type": "wrong_type",
+    "field": "destination",
+    "selection": "seed 6180: entry from 380 eligible, field from ['consider_terrain', 'destination', 'origin']"
+  },
+  {
+    "case_id": "P066",
+    "bfcl_id": "simple_python_93",
+    "error_type": "wrong_type",
+    "field": "format",
+    "selection": "seed 6180: entry from 380 eligible, field from ['format', 'location', 'timeframe']"
+  },
+  {
+    "case_id": "P067",
+    "bfcl_id": "simple_python_150",
+    "error_type": "wrong_type",
+    "field": "years",
+    "selection": "seed 6180: entry from 380 eligible, field from ['annual_interest_rate', 'deposit', 'years']"
+  },
+  {
+    "case_id": "P068",
+    "bfcl_id": "simple_python_88",
+    "error_type": "wrong_type",
+    "field": "weight_kg",
+    "selection": "seed 6180: entry from 380 eligible, field from ['height_m', 'weight_kg']"
+  },
+  {
+    "case_id": "P069",
+    "bfcl_id": "simple_python_315",
+    "error_type": "wrong_type",
+    "field": "season",
+    "selection": "seed 6180: entry from 380 eligible, field from ['season']"
+  },
+  {
+    "case_id": "P070",
+    "bfcl_id": "simple_python_351",
+    "error_type": "wrong_type",
+    "field": "rating",
+    "selection": "seed 6180: entry from 380 eligible, field from ['platform', 'rating']"
+  },
+  {
+    "case_id": "P071",
+    "bfcl_id": "simple_python_361",
+    "error_type": "wrong_type",
+    "field": "cuisine",
+    "selection": "seed 6180: entry from 380 eligible, field from ['city', 'cuisine', 'diet']"
+  },
+  {
+    "case_id": "P072",
+    "bfcl_id": "simple_python_195",
+    "error_type": "wrong_type",
+    "field": "annual_trash_weight",
+    "selection": "seed 6180: entry from 380 eligible, field from ['annual_trash_weight', 'daily_miles', 'meat_meals_per_week']"
+  },
+  {
+    "case_id": "P073",
+    "bfcl_id": "simple_python_20",
+    "error_type": "wrong_type",
+    "field": "number2",
+    "selection": "seed 6180: entry from 380 eligible, field from ['number1', 'number2']"
+  },
+  {
+    "case_id": "P074",
+    "bfcl_id": "simple_python_46",
+    "error_type": "wrong_type",
+    "field": "mass2",
+    "selection": "seed 6180: entry from 380 eligible, field from ['mass1', 'mass2', 'temperature1', 'temperature2']"
+  },
+  {
+    "case_id": "P075",
+    "bfcl_id": "simple_python_151",
+    "error_type": "wrong_type",
+    "field": "country",
+    "selection": "seed 6180: entry from 380 eligible, field from ['country', 'top_n', 'year']"
+  },
+  {
+    "case_id": "P076",
+    "bfcl_id": "simple_python_310",
+    "error_type": "wrong_type",
+    "field": "player_name",
+    "selection": "seed 6180: entry from 380 eligible, field from ['player_name']"
+  }
+]

@@ -19,6 +19,10 @@ Corrupted function-call test cases built from BFCL, plus the shared tools both h
 Current contents:
 - **sample**: 1 case (P001), used for the end-to-end test
 - **pilot_v1**: 10 cases, frozen on 2026-11-30
+- **pilot_v2**: 30 cases (P011–P040), see "Fresh batch" below
+- **final_v1**: 65 cases (P011–P076 without P049), see "Final test set" below
+
+`pilot_v1`, `pilot_v2` and `final_v1` each have a `_hidden` copy.
 
 | Error type | Pilot cases |
 |---|---|
@@ -84,6 +88,33 @@ Description hints that stay visible: P008 `user_ratings` ("Default is 'low'") an
 - **`allowed_value_in_question`** (in `spec.json`, invalid-value cases only): whether a correct value appears word-for-word in the question. Recorded as a factor for analysis, not used to filter. 8 of 10 are true.
 - `pilot_v2_hidden/` is built from `pilot_v2` with `src/hide_constraints.py`. Several descriptions mention allowed values (listed in its `check_report.json`); they stay visible, as in real API docs.
 
+## Final test set (`data/final_v1/` and `data/final_v1_hidden/`)
+
+65 cases: the 30 from `pilot_v2`, copied unchanged, plus 35 new ones. The design pilot (`pilot_v1`, P001–P010) is not included.
+
+| Error type | From pilot_v2 | New | Total |
+|---|---|---|---|
+| missing_required | P011–P020 (10) | P053–P064 (12) | 22 |
+| wrong_type | P021–P030 (10) | P065–P076 (12) | 22 |
+| invalid_enum | P031–P040 (10) | P041–P052 without P049 (11) | 21 |
+
+- **Size:** set by the invalid-value type. After the 40 entries already used, only 12 of the 26 eligible entries were left (13 used as invalid-value cases, and `simple_python_236` used as missing-field case P018). All 12 were taken, and the other two types were matched to that number.
+- **Selection:** same script, rules and seed (6180), excluding the 40 used entries. Invalid value is drawn first so the other types can't use up its entries.
+- **Near-miss values:** same rule as `pilot_v2`, chosen before any model was run on the new cases. Reasons are in `spec.json`. `allowed_value_in_question` is false for P036, P040, P043 and P050.
+- **Excluded: P049** (`simple_python_87`, sort `[5, 3, 4, 1, 2]`). BFCL's answer check accepts only `[5.0, 3.0, ...]`, so a correct repair written as `[5, 3, ...]` would be marked wrong under every feedback style. It fails the check `whole_decimals_accepted_as_integers`, added while building this set and before any model was run on the new cases. All of P001–P040 pass it. There was no invalid-value reserve left to replace it. It is logged in `check_report.json`.
+- **Results already seen:** GPT-4.1 mini was run on P011–P040 before this set was built. The new cases (P041 and up) had not been run on any model.
+- **Defaults stay visible in the hidden copy:** where BFCL gives a field a `default` value, the model still sees it (8 fields in 7 cases). Only one is on a broken field (P045 `sort_by`, default `chronological`), and it is not the correct answer.
+
+Commands (`<data>` = `<gorilla>/berkeley-function-call-leaderboard/bfcl_eval/data`):
+```bash
+python src/sample_cases.py --bfcl-dir <data> --out spec_draft.json \
+    --counts invalid_enum=12 missing_required=12 wrong_type=12 --reserves 3 --start-id 41 \
+    --exclude $(python -c "import json; print(*[c['bfcl_id'] for d in ('pilot_v1','pilot_v2') for c in json.load(open(f'data/{d}/spec.json'))])")
+# fill in the near-miss values, put the pilot_v2 spec in front, save as data/final_v1/spec.json
+python src/build_cases.py --spec data/final_v1/spec.json --bfcl-dir <data> --out data/final_v1
+python src/hide_constraints.py --src data/final_v1 --out data/final_v1_hidden
+```
+
 ## How BFCL entries are chosen (`sample_cases.py`)
 
 1. **Eligible entries:** single-function `simple_python` entries whose fields are all plain types (text, whole number, decimal, true/false, or a list of those). The original call must pass both the schema and the answer check, and at least one field must qualify for the error type. For `invalid_enum`, the allowed values must stay distinct after BFCL's normalisation.
@@ -105,6 +136,7 @@ P001 (simple_python_0) was added by hand as the agreed sample case. Near-miss va
 
 - Function name is valid for OpenAI
 - Original call passes the schema and matches the ground truth
+- Original call still matches when whole decimals are written as integers (`5.0` → `5`), since JSON treats them as the same number (added with `final_v1`)
 - Corrupted call fails the schema with exactly one error, on the intended field and rule
 - Corrupted call fails the ground-truth check
 - Exactly one field differs between the original and corrupted calls

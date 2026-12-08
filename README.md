@@ -17,6 +17,8 @@ This is a measurement study, not a repair system.
 - `results/real/`: raw run logs
 - `results/final_analysis/summary.md`: generated statistical and sensitivity report
 - `results/failure_analysis.md`: qualitative failure analysis
+- `results/final_analysis/results.md`: short version with the four tables used in the report
+- `runner/collateral_changes.py`: counts runs where a retry touched a field that wasn't broken
 
 ## Experimental design
 

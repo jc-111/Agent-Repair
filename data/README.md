@@ -1,6 +1,8 @@
-# CS6180 Tool-Call Recovery: Dataset (Person 1)
+# CS6180 Tool-Call Recovery: Dataset
 
 Corrupted function-call test cases built from BFCL, plus the shared tools both halves of the project use.
+
+**Start here: the final results use only final_v1 and final_v1_hidden. The sample and pilot_\* folders are earlier versions, kept for the tests and to show how the design developed.**
 
 ## What's here
 

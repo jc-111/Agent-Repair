@@ -1,6 +1,7 @@
 """Feedback text for the three conditions.
 
-Built only from validate_call errors and the model-visible function schema.
+Built only from validate_call errors and the server-side validator schema
+(the full schema; in hidden datasets this is stricter than what the model sees).
 Never pass ground truth or answer checker output in here.
 
 Concise and verbose render the same facts (from facts()); only the wording differs.

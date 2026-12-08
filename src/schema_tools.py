@@ -21,9 +21,10 @@ Each error from validate_call is a dict:
       "received_value": None,                # the value the model sent, or None if missing
       "message":        "...",               # plain-English description (no correct value!)
     }
-Feedback templates should only use these fields. None of them reveal the correct value:
-expected_type and allowed_values come from the schema the model already sees, and
-received_type / received_value come from the model's own call.
+Feedback templates should only use these fields. None of them use ground truth:
+expected_type and allowed_values come from the schema passed in (the full server-side
+schema, which in hidden datasets the model does not see), and received_type /
+received_value come from the model's own call.
 """
 
 from __future__ import annotations

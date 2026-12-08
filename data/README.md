@@ -71,7 +71,7 @@ P001 in the pilot is identical to the sample case.
 
 Same 10 cases and answers as `pilot_v1`, built with `src/hide_constraints.py`.
 
-- `function_schema` (what the model sees): function name, function description and parameter descriptions only. No types, allowed-value lists or required list.
+- `function_schema` (what the model sees): function name, function description, parameter descriptions and any `default` values. No types, allowed-value lists or required list.
 - `validator_schema` (runner only, never sent to the model): the full `pilot_v1` schema. The runner validates calls and builds feedback from it.
 
 Purpose: in `pilot_v1` the model can read every rule from the schema, so all three feedback styles hit 100%. Here the server is stricter than the documentation, so structured feedback can carry information the model doesn't have.
@@ -151,7 +151,8 @@ import sys; sys.path.insert(0, "src")
 from schema_tools import validate_call
 from bfcl_match import check_call
 
-errors = validate_call(model_call, case["function_schema"])   # [] = schema-valid
+# hidden datasets: validate against case["validator_schema"], not the visible schema
+errors = validate_call(model_call, case.get("validator_schema", case["function_schema"]))   # [] = schema-valid
 # each error: {"field", "rule", "expected_type", "allowed_values",
 #              "received_type", "received_value", "message"}
 # received_* describe what the model sent (both None for a missing field)
@@ -163,7 +164,7 @@ correct = check_call(model_call, gt["bfcl_function"], gt["acceptable"])["valid"]
 Notes on the validator:
 - Extra arguments are flagged (`unexpected_field`), matching the rule that extra arguments = failure.
 - Integers are strict: `5.0` and `"5"` are not integers. This matches BFCL's checker.
-- No error contains the correct value. `expected_type` and `allowed_values` come from the schema the model already sees. `received_type` and `received_value` come from the model's own call.
+- Errors never use ground truth. `expected_type` and `allowed_values` come from the schema passed to `validate_call`, which is the full server-side schema (`validator_schema` in hidden datasets). In the hidden setting they can therefore state rules the model was not shown. For an invalid or missing enum field, `allowed_values` lists every allowed value, so the correct one is among them. `received_type` and `received_value` come from the model's own call.
 - `received_type` uses JSON type names: `string`, `integer`, `number`, `boolean`, `array`, `object`, `null`.
 
 ## Setup

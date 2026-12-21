@@ -111,8 +111,8 @@ Each run is one JSON object appended to `var/traces.jsonl`, and a one-line summa
 
 Use a separate virtual environment from the research one:
 
-    python -m venv .venv
-    .venv\Scripts\Activate.ps1
+    python -m venv .venv-app
+    .venv-app\Scripts\Activate.ps1
     pip install -r requirements-app.txt
     uvicorn agent_app.api:app --port 8000
 

@@ -9,3 +9,4 @@ tests
 agent_app/var
 **/__pycache__
 .env
+.venv-app

@@ -1,6 +1,7 @@
 # virtual environments
 gen_ai_venv/
 .venv/
+.venv-app/
 venv/
 6180/
 # Python cache

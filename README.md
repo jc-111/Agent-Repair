@@ -49,6 +49,9 @@ flowchart LR
 - `results/real/`: raw run logs
 - `results/final_analysis/summary.md`: generated statistical and sensitivity report
 - `results/failure_analysis.md`: qualitative failure analysis
+- `results/final_analysis/results.md`: short version with the four tables used in the report
+- `results/figures/`: report figures (`runner/make_figures.py`)
+- `runner/collateral_changes.py`: counts runs where a retry touched a field that wasn't broken
 - `agent_app/`: the application: recovery layer, support tools, API, trace viewer, evaluation, tests ([README](agent_app/README.md))
 - `requirements.txt` (study) and `requirements-app.txt` (application): separate dependency sets
 - `Dockerfile`: container for the application (not yet verified; see below)

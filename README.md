@@ -7,7 +7,7 @@ Research questions:
 2. **How much** feedback is needed: is concise structured feedback enough, or does verbose feedback add anything?
 3. **Why** does it help: by fixing arguments, by revealing API constraints the model can't see, or mostly by fixing formatting such as capitalization?
 
-This is a measurement study, not a repair system.
+This is a measurement study, not a repair system. A separate applied extension, `agent_app/`, reuses the validator and feedback code in a small support agent with a FastAPI service; see [`agent_app/README.md`](agent_app/README.md). It does not change any research code, data or results.
 
 ## Layout
 - `data/`: test cases and how they were built (see `data/README.md`)
@@ -17,6 +17,7 @@ This is a measurement study, not a repair system.
 - `results/real/`: raw run logs
 - `results/final_analysis/summary.md`: generated statistical and sensitivity report
 - `results/failure_analysis.md`: qualitative failure analysis
+- `agent_app/`: applied extension (support agent, recovery layer, API, trace viewer); separate requirements in `requirements-app.txt`
 
 ## Experimental design
 

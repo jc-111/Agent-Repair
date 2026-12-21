@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Repair trace viewer</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1f2328; --muted:#656d76; --line:#d8dee4;
+          --bad:#b42318; --bad-bg:#fef3f2; --ok:#067647; --ok-bg:#ecfdf3; --warn:#93370d; --warn-bg:#fffaeb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { font-size:17px; margin:0; }
+  header p { margin:2px 0 0; color:var(--muted); }
+  main { display:grid; grid-template-columns:320px 1fr; gap:16px; padding:16px 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  label { display:block; font-weight:600; margin:8px 0 4px; }
+  select, textarea, input, button { font:inherit; width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:70px; resize:vertical; }
+  button { background:var(--ink); color:#fff; cursor:pointer; margin-top:10px; }
+  button.secondary { background:#fff; color:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  .runs { list-style:none; padding:0; margin:8px 0 0; max-height:50vh; overflow:auto; }
+  .runs li { padding:7px 8px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
+  .runs li:hover, .runs li.active { border-color:var(--line); background:var(--bg); }
+  .small { font-size:12px; color:var(--muted); }
+  .pill { display:inline-block; padding:1px 7px; border-radius:999px; font-size:12px; font-weight:600; }
+  .s-completed { background:var(--ok-bg); color:var(--ok); }
+  .s-failed_validation, .s-tool_failure, .s-model_error, .s-step_limit { background:var(--bad-bg); color:var(--bad); }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; margin:10px 0; }
+  .metric { border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
+  .metric b { display:block; font-size:16px; }
+  .event { border-left:4px solid var(--line); padding:8px 10px; margin:8px 0; background:var(--card); border-radius:0 6px 6px 0; }
+  .event.bad { border-color:var(--bad); background:var(--bad-bg); }
+  .event.ok { border-color:var(--ok); }
+  .event.repaired { border-color:var(--ok); background:var(--ok-bg); }
+  .event.warn { border-color:var(--warn); background:var(--warn-bg); }
+  .event h4 { margin:0 0 4px; font-size:13px; }
+  pre { margin:4px 0 0; white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace, Consolas, monospace; }
+  .feedback { font-weight:600; color:var(--bad); }
+  .answer { white-space:pre-wrap; }
+  .note { color:var(--muted); font-size:12px; margin-top:6px; }
+  @media (max-width: 800px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent-Repair: support agent trace viewer</h1>
+  <p>Rejected tool calls, the feedback sent back, repaired calls and final outcomes. Sandbox data only.</p>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <label for="source">Run</label>
+      <select id="source"></select>
+      <div id="taskBox">
+        <label for="task">Task</label>
+        <textarea id="task" placeholder="e.g. I'm james.chen@example.com, my order ORD-1003 arrived broken. Please open a ticket."></textarea>
+        <label for="view">Schema shown to the model</label>
+        <select id="view"><option value="full">full (types, enums, patterns)</option><option value="docs">docs only (descriptions)</option></select>
+      </div>
+      <div id="scenarioNote" class="note"></div>
+      <button id="run">Run</button>
+      <button id="reset" class="secondary">Reset sandbox database</button>
+      <div id="msg" class="note"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Recent runs</b>
+      <ul id="runs" class="runs"></ul>
+    </div>
+  </section>
+  <section class="card" id="trace"><p class="small">Run a scenario or pick a run to see its trace.</p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const json = v => esc(JSON.stringify(v));
+let cfg = null, current = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || r.statusText);
+  return body;
+}
+
+async function init() {
+  cfg = await api("/api/config");
+  const src = $("source");
+  for (const [k, s] of Object.entries(cfg.scenarios)) src.add(new Option("Scripted: " + s.title, "scenario:" + k));
+  for (const m of cfg.models) {
+    const o = new Option("Live model: " + m + (cfg.openai_available ? "" : " (needs OPENAI_API_KEY)"), "model:" + m);
+    o.disabled = !cfg.openai_available; src.add(o);
+  }
+  src.onchange = syncForm; syncForm();
+  loadRuns();
+}
+
+function syncForm() {
+  const [kind, name] = $("source").value.split(":");
+  $("taskBox").style.display = kind === "model" ? "" : "none";
+  $("scenarioNote").textContent = kind === "scenario"
+    ? "Scripted model responses (synthetic). Validation, feedback, tools and write protection are real. Task: " + cfg.scenarios[name].task
+    : "";
+}
+
+async function loadRuns() {
+  const runs = await api("/api/runs");
+  $("runs").innerHTML = runs.map(r => `<li data-id="${esc(r.run_id)}" class="${current === r.run_id ? "active" : ""}">
+    <span class="pill s-${esc(r.status)}">${esc(r.status)}</span> <span class="small">${esc(r.model)} · ${esc(r.created_at)}</span><br>
+    ${esc(r.task.slice(0, 80))}<br><span class="small">validation failures ${r.validation_failures}, recovered ${r.recovered_episodes}/${r.recovery_episodes}, ${Math.round(r.latency_ms)} ms</span></li>`).join("")
+    || '<li class="small">No runs yet.</li>';
+  for (const li of $("runs").querySelectorAll("li[data-id]")) li.onclick = () => show(li.dataset.id);
+}
+
+async function show(id) { current = id; render(await api("/api/runs/" + id)); loadRuns(); }
+
+function call(c) { return c ? `${esc(c.name)}(${json(c.arguments)})` : "(no parsable call)"; }
+
+function render(t) {
+  const m = t.metrics, tok = m.prompt_tokens == null ? "not reported" : `${m.prompt_tokens} in / ${m.completion_tokens} out`;
+  const metric = (label, v) => `<div class="metric"><span class="small">${label}</span><b>${esc(v)}</b></div>`;
+  let html = `<h3 style="margin:0">${esc(t.task)}</h3>
+    <div class="small">run ${esc(t.run_id)} · model ${esc(t.model)} · schema ${esc(t.schema_view)} · max ${t.limits.max_repairs} repairs, ${t.limits.max_steps} steps</div>
+    <p><span class="pill s-${esc(t.status)}">${esc(t.status)}</span> ${t.error ? esc(t.error) : ""}</p>
+    <div class="metrics">${metric("model calls", m.model_calls)}${metric("validation failures", m.validation_failures)}
+      ${metric("recovered", m.recovered_episodes + " / " + m.recovery_episodes)}${metric("repair attempts", m.repair_attempts)}
+      ${metric("writes executed", m.writes_executed)}${metric("writes replayed / blocked", m.writes_replayed + " / " + m.writes_blocked)}
+      ${metric("business errors", m.business_errors)}${metric("latency", Math.round(m.latency_ms) + " ms")}${metric("tokens", tok)}</div>`;
+  for (const e of t.events) {
+    if (e.type === "model_response") continue;
+    if (e.type === "validation_failed") {
+      html += `<div class="event bad"><h4>Step ${e.step}: call rejected before execution (${e.repairs_left > 0 ? e.repairs_left + " repair(s) left" : "repair budget exhausted"})</h4>
+        <pre>${call(e.call)}</pre><pre>${esc(e.errors.map(x => x.rule + (x.field ? " · " + x.field : "")).join(", "))}</pre>
+        <pre class="feedback">${e.repairs_left > 0 ? "Feedback sent" : "Feedback (not sent; run stopped)"}: ${esc(e.feedback)}</pre></div>`;
+    } else if (e.type === "tool_result") {
+      const cls = !e.result.ok ? "warn" : e.repaired ? "repaired" : "ok";
+      const tag = [e.repaired ? `repaired after ${e.repairs_used} attempt(s)` : "", e.writes ? "write" : "read",
+                   e.result.replayed ? "idempotent replay, not executed again" : "", !e.result.ok ? "refused by business rule" : ""].filter(Boolean).join(" · ");
+      html += `<div class="event ${cls}"><h4>Step ${e.step}: ${esc(e.call.name)} · ${esc(tag)} · ${e.latency_ms} ms</h4>
+        <pre>${call(e.call)}</pre><pre>→ ${json(e.result)}</pre></div>`;
+    } else if (e.type === "write_blocked") {
+      html += `<div class="event warn"><h4>Step ${e.step}: duplicate write blocked</h4><pre>${call(e.call)}</pre><pre>→ ${json(e.result)}</pre></div>`;
+    } else {
+      html += `<div class="event bad"><h4>Step ${e.step}: ${esc(e.type)}</h4><pre>${json(e)}</pre></div>`;
+    }
+  }
+  if (t.final_answer != null) html += `<div class="event ok"><h4>Final answer</h4><div class="answer">${esc(t.final_answer)}</div></div>`;
+  html += `<details><summary class="small">Raw trace JSON</summary><pre>${esc(JSON.stringify(t, null, 1))}</pre></details>`;
+  $("trace").innerHTML = html;
+}
+
+$("run").onclick = async () => {
+  const [kind, name] = $("source").value.split(":");
+  const body = kind === "scenario" ? {scenario: name} : {task: $("task").value, model: name, schema_view: $("view").value};
+  $("run").disabled = true; $("msg").textContent = "Running…";
+  try { const t = await api("/api/runs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+        current = t.run_id; render(t); loadRuns(); $("msg").textContent = ""; }
+  catch (err) { $("msg").textContent = err.message; }
+  finally { $("run").disabled = false; }
+};
+$("reset").onclick = async () => { await api("/api/sandbox/reset", {method:"POST"}); $("msg").textContent = "Sandbox database reset."; };
+init().catch(err => { $("msg").textContent = err.message; });
+</script>
+</body>
+</html>

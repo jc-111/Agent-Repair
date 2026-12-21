@@ -15,3 +15,5 @@ docs/
 gorilla/
 *.zip
 .env
+# agent app runtime data
+agent_app/var/

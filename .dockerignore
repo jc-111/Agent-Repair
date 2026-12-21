@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+6180
+gen_ai_venv
+data
+results
+tests
+agent_app/var
+**/__pycache__
+.env

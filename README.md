@@ -1,24 +1,72 @@
 # Agent-Repair
 
-CS6180 final project: a small controlled study of whether structured error feedback helps LLMs repair broken tool calls.
+Agent-Repair studies how LLM agents recover from failed tool calls. It has two parts:
+
+1. **[Research study](#part-1-research-study)** (CS6180 final project). This is a controlled experiment on whether structured error feedback helps LLMs repair broken tool calls. It uses 65 BFCL cases, two OpenAI models and a visible and a hidden schema setting, with 1,040 episodes in total.
+2. **[Agent reliability application](#part-2-agent-reliability-application)** (`agent_app/`). This is a small customer-support agent that reuses the study's validator and feedback code. Every tool call is checked before it runs, rejected calls get structured feedback and a bounded number of repairs, and duplicate writes are blocked. Each run is logged as a trace, and a viewer displays the traces. Full documentation is in [`agent_app/README.md`](agent_app/README.md).
+
+The application is built on the research code but does not change it. `src/`, `runner/`, `data/` and `results/` are as they were at the end of the study, and the analysis still reproduces from them.
+
+**At a glance** (details and caveats in each part):
+
+| | What was measured | Result |
+|---|---|---|
+| Research | Recovery of injected single-call errors, hidden schema, strict scoring | Concise and verbose feedback recovered 65/65 cases for both models, against 56/65 (GPT-4.1 mini) and 54/65 (GPT-4.1) for a generic error message. Holm-adjusted p = 0.039 and 0.012. |
+| Research | Same, visible schema | No significant difference: every feedback condition recovered 64 or 65 of 65. |
+| Application | 12 end-to-end support tasks, `gpt-4.1-mini`, one run per task | Task success 11/12 with the full schema and 12/12 with descriptions only. There were no rejected calls with the full schema. With descriptions only, 6 calls were rejected and all 6 became valid on the first repair. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph study["Research study (unchanged)"]
+    D["data/<br/>BFCL cases"] --> R["runner/<br/>retry loop, conditions"]
+    R --> RES["results/<br/>logs and analysis"]
+  end
+  subgraph shared["Shared components"]
+    V["src/schema_tools<br/>validate_call"]
+    F["runner/feedback<br/>structured feedback"]
+  end
+  subgraph app["agent_app/ (application)"]
+    API["FastAPI<br/>/api/runs"] --> C["controller<br/>bounded agent loop"]
+    C <--> M["model<br/>OpenAI or scripted"]
+    C --> G["recovery layer<br/>validate, feedback,<br/>repair budget, write guard"]
+    G -->|valid calls only| T["support tools"]
+    T --> DB[("SQLite sandbox")]
+    C --> TR[("JSONL traces")] --> UI["trace viewer"]
+  end
+  V --> R
+  F --> R
+  V --> G
+  F --> G
+```
+
+## Layout
+- `data/`: test cases and how they were built (see `data/README.md`)
+- `src/`: shared tools: schema validator, BFCL answer checker, case builder, hidden-schema builder
+- `runner/`: retry loop, feedback templates, OpenAI adapter, no-feedback baseline, metrics, final statistical analysis (`final_analysis.py`)
+- `tests/`: unit tests for the study (offline, no API calls)
+- `results/real/`: raw run logs
+- `results/final_analysis/summary.md`: generated statistical and sensitivity report
+- `results/failure_analysis.md`: qualitative failure analysis
+- `results/final_analysis/results.md`: short version with the four tables used in the report
+- `results/figures/`: report figures (`runner/make_figures.py`)
+- `runner/collateral_changes.py`: counts runs where a retry touched a field that wasn't broken
+- `agent_app/`: the application: recovery layer, support tools, API, trace viewer, evaluation, tests ([README](agent_app/README.md))
+- `requirements.txt` (study) and `requirements-app.txt` (application): separate dependency sets
+- `Dockerfile`: container for the application (not yet verified; see below)
+- `assets/`: images used in this README
+
+# Part 1: Research study
+
+A small controlled study of whether structured error feedback helps LLMs repair broken tool calls.
 
 Research questions:
 1. **When** does structured feedback improve recovery from a failed tool call?
 2. **How much** feedback is needed: is concise structured feedback enough, or does verbose feedback add anything?
 3. **Why** does it help: by fixing arguments, by revealing API constraints the model can't see, or mostly by fixing formatting such as capitalization?
 
-This is a measurement study, not a repair system.
-
-## Layout
-- `data/`: test cases and how they were built (see `data/README.md`)
-- `src/`: shared tools: schema validator, BFCL answer checker, case builder, hidden-schema builder
-- `runner/`: retry loop, feedback templates, OpenAI adapter, no-feedback baseline, metrics, final statistical analysis (`final_analysis.py`)
-- `tests/`: unit tests (offline, no API calls)
-- `results/real/`: raw run logs
-- `results/final_analysis/summary.md`: generated statistical and sensitivity report
-- `results/failure_analysis.md`: qualitative failure analysis
-- `results/final_analysis/results.md`: short version with the four tables used in the report
-- `runner/collateral_changes.py`: counts runs where a retry touched a field that wasn't broken
+The study is a measurement, not a repair system. Part 2 applies its components in an agent.
 
 ## Experimental design
 
@@ -161,3 +209,54 @@ All tables, including those not repeated here, are in `results/final_analysis/su
 - **Baseline:** the from-scratch baseline shows task difficulty. It doesn't isolate the causal effect of feedback.
 - **Cost:** token usage was not recorded. Concise feedback is shorter than verbose, but no measured token or cost saving is claimed.
 - **Scope:** two OpenAI models, one temperature, single-function calls.
+
+# Part 2: Agent reliability application
+
+`agent_app/` turns the study's validation and feedback code into a reliability layer for a working agent. A customer-support agent looks up customers and orders, opens tickets and cancels orders in a local SQLite sandbox with made-up data. No external system is written to.
+
+![Trace viewer: a ticket call with two invalid enum values is rejected before execution, the structured feedback is shown, and the repaired call is executed](assets/trace-viewer.png)
+
+*The trace viewer running the scripted `repaired_enum` scenario. The model responses in this scenario are scripted. Validation, feedback, the database write and the trace are real.*
+
+**What the application does:**
+- **Validation before execution.** Every tool call is checked with `src/schema_tools.validate_call`. Rejected calls are not executed, and the model receives the study's concise feedback (`runner/feedback.py`).
+- **Bounded recovery.** The model gets at most 2 repair attempts after a rejected call, the same budget as the study, and at most 10 model calls per run. Every run ends with a named status: `completed`, `failed_validation`, `step_limit`, `tool_failure` or `model_error`.
+- **Business rules, kept separate.** A valid call that the domain refuses (another customer's order, a shipped order) is returned to the model and counted on its own, not as a validation failure.
+- **Duplicate-write protection.** Writes use idempotency keys stored in the same transaction as the write. Each write tool has a per-run limit, and a replayed API request returns the stored run.
+- **Observability.** Each run is one JSON trace: rejected calls with their errors and feedback, repairs, tool results, latency and token usage. A small viewer displays them.
+
+**Evaluation** (`python -m agent_app.evaluate`). The agent ran 12 end-to-end tasks with `gpt-4.1-mini`, one run per task and schema view, on 2026-12-20. Success means a completed run with the expected final database state and answer.
+
+| | Full schema | Descriptions only |
+|---|---:|---:|
+| Task success | 11/12 | 12/12 |
+| Runs with a rejected call | 0/12 | 5/12 |
+| Rejected calls / made valid on the first repair | 0 / n/a | 6 / 6 |
+| Business-rule refusals | 2 | 2 |
+| Duplicate writes replayed or blocked | 0 | 0 |
+| Latency per task, median / max | 3.9 s / 5.6 s | 3.5 s / 7.0 s |
+
+How to read these numbers:
+- **Three different outcomes.** Tool-call recovery (an invalid call became valid), business-rule enforcement and task success are measured separately. Recovery does not imply success.
+- **The one failure was a semantic error.** In T12 the model sent a valid call that cancelled the right order with the wrong reason. Schema validation cannot detect this, and the call was executed.
+- **Duplicate-write protection was not exercised.** The model never repeated a write. That protection is demonstrated by the automated tests and the scripted `duplicate_write` scenario, not by this evaluation.
+- **Small and not comparative.** This is a single model with 24 runs, on tasks written by the author, with no generic-feedback baseline. It shows the layer working on these tasks. It does not show that the study's findings carry over to multi-step agents.
+
+Raw traces and the full table are in `agent_app/eval_results/`.
+
+**Quick start** (Windows, PowerShell, separate environment from the study):
+
+    python -m venv .venv-app
+    .venv-app\Scripts\Activate.ps1
+    pip install -r requirements-app.txt
+    uvicorn agent_app.api:app --port 8000
+
+Open http://localhost:8000. Scripted demo scenarios run without an API key. Live runs and the evaluation need `OPENAI_API_KEY`.
+
+Tests (offline):
+
+    python -m unittest discover -s agent_app/tests -t .
+
+**Docker:** a `Dockerfile` is included, but the image has **not** been built or run. Docker was not available in the environment used for this work, so treat the container setup as unverified.
+
+See [`agent_app/README.md`](agent_app/README.md) for the design, rules, trace format, API, full evaluation details and known limitations.
